@@ -1,31 +1,33 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Pricer.core
+namespace Pricer.Core
 {
+    /// <summary>
+    /// Utilitaires de delta-hedging : calcul du nombre de futures à trader
+    /// pour neutraliser le delta d'un portefeuille d'options.
+    /// </summary>
     public static class DeltaHedger
     {
-        // Somme des deltas (options) déjà signés et pondérés par quantités
-        public static double OptionsTotalDelta(IEnumerable<Option> options)
-            => options?.Sum(o => o.LineDelta()) ?? 0.0;
+        /// <summary>
+        /// Somme des deltas du portefeuille d'options, signés et pondérés par quantités.
+        /// </summary>
+        public static double OptionsTotalDelta(IEnumerable<Option> options) =>
+            options?.Sum(o => o.LineDelta()) ?? 0.0;
 
-        // Hypothèse: 1 future = 1 delta  => nFut = -Δ_total_options
+        /// <summary>
+        /// Nombre de futures à trader pour annuler le delta (hypothèse : 1 future = 1 delta).
+        /// Un résultat positif signifie un achat de futures, négatif une vente.
+        /// </summary>
         public static int FuturesToTradeUnitDelta(IEnumerable<Option> options)
         {
             double n = -OptionsTotalDelta(options);
             return (int)Math.Round(n, MidpointRounding.AwayFromZero);
         }
 
-        // Si un jour tu veux considérer le multiplier: Δ_future = M*e^{(r-q)T}
-        public static double FutureDeltaPerContract(double multiplier, double r, double q, double T)
-            => multiplier * Math.Exp((r - q) * Math.Max(0.0, T));
-
-        public static int FuturesToTrade(IEnumerable<Option> options, double futureDeltaPerContract)
-        {
-            if (futureDeltaPerContract == 0) throw new ArgumentException("Δ_future ne peut pas être 0.");
-            double n = -OptionsTotalDelta(options) / futureDeltaPerContract;
-            return (int)Math.Round(n, MidpointRounding.AwayFromZero);
-        }
-    }
-}
+        /// <summary>
+        /// Delta d'un contrat future : Δ = Multiplier × e^{(r−q)T}.
+        /// </summary>
+        public static double FutureDeltaPerContract(double multiplier, double r, double q, double T) =>
+            multiplier * Math.Exp((r - q) * Math.Max(0.0, 

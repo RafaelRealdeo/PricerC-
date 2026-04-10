@@ -1,59 +1,54 @@
-﻿using System;
+using System;
 
-namespace Pricer.core
+namespace Pricer.Core
 {
-    /// F théorique = S0 * e^{(r - q)T}
-    /// MtM = (F - Entry) * Multiplier * Qty
-    /// Qty > 0 = long, < 0 = short
+    /// <summary>
+    /// Position sur un contrat future.
+    /// Prix théorique : F = S₀ × e^{(r−q)T}.
+    /// Mark-to-Market : MtM = (F − EntryPrice) × Multiplier × Quantity.
+    /// Une quantité positive représente une position longue, négative une position courte.
+    /// </summary>
     public sealed class FuturePosition
     {
-        // Identité
+        /// <summary>Ticker du sous-jacent.</summary>
         public string Ticker { get; }
-        public int Quantity { get; }
-        public double Multiplier { get; } // valeur par point (ex: 10)
 
-        // Inputs courants
+        /// <summary>Nombre de contrats (positif = long, négatif = short).</summary>
+        public int Quantity { get; }
+
+        /// <summary>Valeur d'un point de l'indice (ex. : 10 €/point).</summary>
+        public double Multiplier { get; }
+
+        /// <summary>Prix spot courant du sous-jacent.</summary>
         public double S0 { get; private set; }
+
+        /// <summary>Taux sans risque en continu.</summary>
         public double R { get; private set; }
+
+        /// <summary>Taux de dividende continu.</summary>
         public double Q { get; private set; }
+
+        /// <summary>Maturité résiduelle en années.</summary>
         public double T { get; private set; }
 
-        // Prix & PnL
+        /// <summary>Prix future au moment de l'entrée en position.</summary>
         public double EntryPrice { get; }
+
+        /// <summary>Dernier prix future théorique calculé.</summary>
         public double LastPrice { get; private set; }
+
+        /// <summary>Mark-to-Market de la position.</summary>
         public double MtM { get; private set; }
 
-        // Exposition
-        public double Delta { get; private set; }  // Mult*Qty*e^{(r-q)T}
+        /// <summary>Delta de la position : Multiplier × Quantity × e^{(r−q)T}.</summary>
+        public double Delta { get; private set; }
 
+        /// <summary>
+        /// Initialise la position et calcule les métriques initiales.
+        /// </summary>
+        /// <param name="entryPrice">Prix d'entrée optionnel ; si null, utilise le prix théorique courant.</param>
         public FuturePosition(string ticker, int quantity, double multiplier,
                               double s0, double r, double q, double t,
                               double? entryPrice = null)
         {
-            if (string.IsNullOrWhiteSpace(ticker)) throw new ArgumentException("Ticker requis.", nameof(ticker));
-            if (multiplier <= 0) throw new ArgumentException("Multiplier doit être > 0.", nameof(multiplier));
-
-            Ticker = ticker.Trim();
-            Quantity = quantity;
-            Multiplier = multiplier;
-
-            S0 = s0; R = r; Q = q; T = Math.Max(0.0, t);
-
-            var f0 = PriceFrom(S0, R, Q, T);
-            EntryPrice = entryPrice ?? f0;
-
-            Revalue(S0, R, Q, T);
-        }
-
-        public static double PriceFrom(double s0, double r, double q, double t)
-            => s0 * Math.Exp((r - q) * Math.Max(0.0, t));
-
-        public void Revalue(double spot, double r, double q, double t)
-        {
-            S0 = spot; R = r; Q = q; T = Math.Max(0.0, t);
-            LastPrice = PriceFrom(S0, R, Q, T);
-            MtM = (LastPrice - EntryPrice) * Multiplier * Quantity;
-            Delta = Multiplier * Quantity * Math.Exp((R - Q) * T);
-        }
-    }
-}
+            if 

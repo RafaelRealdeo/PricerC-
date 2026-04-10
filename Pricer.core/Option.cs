@@ -1,37 +1,39 @@
-﻿using Pricer.Core;
-
-namespace Pricer.core
+namespace Pricer.Core
 {
+    /// <summary>
+    /// Représente une position optionnelle (call ou put européen) dans le portefeuille.
+    /// </summary>
     public class Option
     {
-        // Hypothèse: ces propriétés existent déjà chez toi
-        public string Type { get; set; }   // "C" ou "P"
+        /// <summary>Type de l'option : "C" (call) ou "P" (put).</summary>
+        public string Type { get; set; }
+
+        /// <summary>Prix spot du sous-jacent.</summary>
         public double Spot { get; set; }
+
+        /// <summary>Prix d'exercice.</summary>
         public double Strike { get; set; }
-        public double T { get; set; }      // années
-        public double R { get; set; }      // taux sans risque (continu)
-        public double Q { get; set; }      // dividende (continu)
-        public double Sigma { get; set; }  // volatilité
-        public int Quantity { get; set; }  // nb contrats
-        public TradeSide Side { get; set; }// Buy / Sell
 
-        // --- AJOUTS ---
+        /// <summary>Maturité résiduelle en années.</summary>
+        public double T { get; set; }
 
-        // Delta par option, signé finance (call>0, put<0) puis côté (Sell inverse le signe)
-        public double SignedDeltaPerOption()
-        {
-            double raw = (Type == "C")
-                ? BlackScholes.CallDelta(Spot, Strike, T, R, Q, Sigma)
-                : BlackScholes.PutDelta(Spot, Strike, T, R, Q, Sigma);
-            double side = (Side == TradeSide.Sell) ? -1.0 : 1.0;
-            return side * raw;
-        }
+        /// <summary>Taux sans risque en continu.</summary>
+        public double R { get; set; }
 
-        // Delta de la LIGNE (delta/option * quantité absolue ; si Quantity==0 => 1)
-        public double LineDelta()
-        {
-            int qty = (Quantity == 0) ? 1 : System.Math.Abs(Quantity);
-            return SignedDeltaPerOption() * qty;
-        }
-    }
-}
+        /// <summary>Taux de dividende continu.</summary>
+        public double Q { get; set; }
+
+        /// <summary>Volatilité implicite.</summary>
+        public double Sigma { get; set; }
+
+        /// <summary>Nombre de contrats (valeur absolue utilisée dans les calculs).</summary>
+        public int Quantity { get; set; }
+
+        /// <summary>Sens de la transaction : achat ou vente.</summary>
+        public TradeSide Side { get; set; }
+
+        /// <summary>Ticker Yahoo Finance du sous-jacent (ex. : "AAPL", "BNP.PA").</summary>
+        public string Ticker { get; set; } = string.Empty;
+
+        /// <summary>Devise de cotation déduite du ticker (ex. : "USD", "EUR").</summary>
+        public string Devise { get;
