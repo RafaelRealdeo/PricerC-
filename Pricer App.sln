@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36429.23
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pricer", "ConsoleApp1\Pricer.csproj", "{BC78089F-A45C-46AA-8B06-1FF1D68397B9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pricer.core", "Pricer.core\Pricer.core.csproj", "{B8E2D12E-0B97-4CF6-B02C-E2FC11B4BB4B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pricer_App", "Pricer_App\Pricer_App.csproj", "{A1BD1A76-E57E-4317-B957-E8F6FF71B3DE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BC78089F-A45C-46AA-8B06-1FF1D68397B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC78089F-A45C-46AA-8B06-1FF1D68397B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC78089F-A45C-46AA-8B06-1FF1D68397B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC78089F-A45C-46AA-8B06-1FF1D68397B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8E2D12E-0B97-4CF6-B02C-E2FC11B4BB4B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8E2D12E-0B97-4CF6-B02C-E2FC11B4BB4B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8E2D12E-0B97-4CF6-B02C-E2FC11B4BB4B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8E2D12E-0B97-4CF6-B02C-E2FC11B4BB4B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1BD1A76-E57E-4317-B957-E8F6FF71B3DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1BD1A76-E57E-4317-B957-E8F6FF71B3DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1BD1A76-E57E-4317-B957-E8F6FF71B3DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1BD1A76-E57E-4317-B957-E8F6FF71B3DE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1078ADCF-9D71-4B12-97A9-364D8BE766EF}
+	EndGlobalSection
+EndGlobal

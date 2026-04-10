@@ -1,0 +1,132 @@
+﻿<Window x:Class="Pricer_App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        mc:Ignorable="d"
+        Title="Pricer UI" Height="720" Width="1100">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Titre -->
+        <TextBlock Grid.ColumnSpan="3" Text="Pricer — Black–Scholes + Monte-Carlo"
+                   FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <!-- Panneau gauche: saisie et portefeuille -->
+        <StackPanel Grid.Row="1" Orientation="Vertical">
+
+            <GroupBox Header="Nouvelle option" Margin="0,0,0,10">
+                <StackPanel Margin="8">
+                    <UniformGrid Columns="2" Rows="8" Margin="0,0,0,6">
+                        <TextBlock Text="Type (C/P)" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <ComboBox x:Name="TypeBox" SelectedIndex="0" Width="120" Margin="0,0,0,6">
+                            <ComboBoxItem Content="C" IsSelected="True"/>
+                            <ComboBoxItem Content="P"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Ticker" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="TickerBox" Text="AAPL" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Devise (EUR/USD)" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="CcyBox" Text="USD" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Spot S" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="SpotBox" Text="100" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Strike K" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="StrikeBox" Text="100" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Maturité T (années)" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="TBox" Text="1" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Dividende q (0.02 = 2%)" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <TextBox x:Name="QBox" Text="0" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Vol σ (0.2 = 20%)" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="VolBox" Text="0.2"/>
+                    </UniformGrid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="Devise auto via ticker" Click="InferCcy_Click" Margin="0,0,6,0"/>
+                        <Button Content="Taux r auto (ECB/FRED)" Click="FetchRate_Click"/>
+                        <TextBlock Text="r:" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                        <TextBox x:Name="RateBox" Width="80" Text="0.02"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="Ajouter au portefeuille" Click="AddOption_Click" Width="180" Margin="0,0,6,0"/>
+                        <Button Content="Vider" Click="ClearInputs_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Portefeuille">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="Recalculer (BS & MC)" Click="Recalc_Click" Margin="0,0,6,0"/>
+                        <Button Content="Parité C−P (1ère ligne)" Click="Parity_Click" Margin="0,0,10,0"/>
+                        <TextBlock Text="MC paths:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="MCBox" Width="90" Text="100000"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="GridOptions" AutoGenerateColumns="False" CanUserAddRows="False" Height="220">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40"/>
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="50"/>
+                            <DataGridTextColumn Header="Ticker" Binding="{Binding Ticker}" Width="80"/>
+                            <DataGridTextColumn Header="Ccy" Binding="{Binding Ccy}" Width="60"/>
+                            <DataGridTextColumn Header="S" Binding="{Binding Spot}" Width="80"/>
+                            <DataGridTextColumn Header="K" Binding="{Binding Strike}" Width="80"/>
+                            <DataGridTextColumn Header="T" Binding="{Binding T}" Width="80"/>
+                            <DataGridTextColumn Header="q" Binding="{Binding Q}" Width="70"/>
+                            <DataGridTextColumn Header="σ" Binding="{Binding Sigma}" Width="70"/>
+                            <DataGridTextColumn Header="r" Binding="{Binding R}" Width="70"/>
+                            <DataGridTextColumn Header="Prix BS" Binding="{Binding PriceBS}" Width="90"/>
+                            <DataGridTextColumn Header="Prix MC" Binding="{Binding PriceMC}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock x:Name="TotalLabel" Margin="0,6,0,0" FontWeight="Bold"/>
+                </DockPanel>
+            </GroupBox>
+        </StackPanel>
+
+        <!-- séparateur -->
+        <Border Grid.Column="1" Grid.Row="1" Background="#ddd"/>
+
+        <!-- Zone de graphiques -->
+        <TabControl Grid.Column="2" Grid.Row="1">
+            <TabItem Header="Payoff & PnL">
+                <Grid Margin="6">
+                    <sp:WpfPlot x:Name="PlotPayoff"/>
+                    <Button Content="Tracer" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0" Click="PlotPayoff_Click"/>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Grecs Portefeuille">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <sp:WpfPlot x:Name="PlotDelta"/>
+                    <sp:WpfPlot x:Name="PlotGamma" Grid.Row="1"/>
+                    <Button Content="Tracer Δ/Γ" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0" Click="PlotGreeks_Click"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StatusBar Grid.Row="2" Grid.ColumnSpan="3">
+            <StatusBarItem Content="Prêt"/>
+        </StatusBar>
+    </Grid>
+</Window>

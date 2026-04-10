@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ScottPlot.WPF" Version="5.0.56" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pricer.core\Pricer.core.csproj" />
+  </ItemGroup>
+
+</Project>
+public static double CallPrice(double S,double K,double T,double r,double q,double sigma)
+public static double PutPrice (double S,double K,double T,double r,double q,double sigma)
+public static double D1(double S,double K,double T,double r,double q,double sigma)
+public static double NormCdf(double x)
+public static double NormPdf(double x)
+public static double CallPrice(..., int nPaths) // (MonteCarlo) si surchargé

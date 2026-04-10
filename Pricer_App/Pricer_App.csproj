@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ScottPlot" Version="5.0.56" />
+		<PackageReference Include="ScottPlot.WPF" Version="5.0.56" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Pricer.core\Pricer.core.csproj" />
+	</ItemGroup>
+</Project>

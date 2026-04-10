@@ -1,0 +1,124 @@
+﻿<Window x:Class="Pricer_App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        Title="Pricer" Height="780" Width="1180" WindowStartupLocation="CenterScreen">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="250"/>
+            <RowDefinition Height="250"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Saisie -->
+        <GroupBox Header="Nouvelle option" Margin="0,0,8,8">
+            <StackPanel Margin="8">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Label Content="Type:" Width="50"/>
+                    <ComboBox x:Name="TypeBox" Width="80" SelectedIndex="0">
+                        <ComboBoxItem>C</ComboBoxItem>
+                        <ComboBoxItem>P</ComboBoxItem>
+                    </ComboBox>
+                    <Button Content="Devise" Margin="8,0,0,0" Width="70" Click="InferCcy_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Label Content="Ticker:" Width="50"/>
+                    <TextBox x:Name="TickerBox" Width="180" Text="AAPL"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Label Content="Ccy:" Width="50"/>
+                    <TextBox x:Name="CcyBox" Width="70" Text="USD"/>
+                </StackPanel>
+
+                <UniformGrid Columns="2" Rows="3" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Spot:" Width="50"/>
+                        <TextBox x:Name="SpotBox" Width="80" Text="100"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Strike:" Width="50"/>
+                        <TextBox x:Name="StrikeBox" Width="80" Text="100"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="T:" Width="50"/>
+                        <TextBox x:Name="TBox" Width="80" Text="1"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="σ:" Width="50"/>
+                        <TextBox x:Name="VolBox" Width="80" Text="0.2"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="r:" Width="50"/>
+                        <TextBox x:Name="RateBox" Width="80" Text="0.02"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="q:" Width="50"/>
+                        <TextBox x:Name="QBox" Width="80" Text="0"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                    <Button Content="Ajouter" Width="90" Click="AddOption_Click"/>
+                    <Button Content="Effacer" Width="90" Margin="6,0,0,0" Click="ClearInputs_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Button Content="Recalculer" Width="90" Click="Recalc_Click"/>
+                    <Button Content="Prix BS" Width="70" Margin="6,0,0,0" Click="PriceBS_Click"/>
+                    <Button Content="Prix MC" Width="70" Margin="6,0,0,0" Click="PriceMC_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Button Content="Parité" Width="90" Click="Parity_Click"/>
+                    <Label Content="MC:" Width="35" Margin="6,0,0,0"/>
+                    <TextBox x:Name="MCBox" Width="90" Text="100000"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Content="Tracé Payoff" Width="120" Click="PlotPayoff_Click"/>
+                    <Button Content="Tracé Greeks" Width="120" Margin="6,0,0,0" Click="PlotGreeks_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="TotalLabel" Margin="0,8,0,0" FontWeight="Bold" Text="TOTAL (Σ primes BS) = 0"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Grid options -->
+        <GroupBox Header="Portefeuille" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
+            <DataGrid x:Name="GridOptions" AutoGenerateColumns="False" CanUserAddRows="False" Margin="6">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40"/>
+                    <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="50"/>
+                    <DataGridTextColumn Header="Ticker" Binding="{Binding Ticker}" Width="80"/>
+                    <DataGridTextColumn Header="Ccy" Binding="{Binding Ccy}" Width="60"/>
+                    <DataGridTextColumn Header="S" Binding="{Binding Spot}" Width="80"/>
+                    <DataGridTextColumn Header="K" Binding="{Binding Strike}" Width="80"/>
+                    <DataGridTextColumn Header="T" Binding="{Binding T}" Width="60"/>
+                    <DataGridTextColumn Header="q" Binding="{Binding Q}" Width="60"/>
+                    <DataGridTextColumn Header="σ" Binding="{Binding Sigma}" Width="60"/>
+                    <DataGridTextColumn Header="r" Binding="{Binding R}" Width="60"/>
+                    <DataGridTextColumn Header="Prix BS" Binding="{Binding PriceBS}" Width="90"/>
+                    <DataGridTextColumn Header="Prix MC" Binding="{Binding PriceMC}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+
+        <!-- Graphiques -->
+        <GroupBox Header="Payoff / PnL" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+            <sp:WpfPlot x:Name="PlotPayoff" Margin="4"/>
+        </GroupBox>
+        <GroupBox Header="Delta (portefeuille)" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
+            <sp:WpfPlot x:Name="PlotDelta" Margin="4"/>
+        </GroupBox>
+        <GroupBox Header="Gamma (portefeuille)" Grid.Row="3" Grid.Column="1">
+            <sp:WpfPlot x:Name="PlotGamma" Margin="4"/>
+        </GroupBox>
+    </Grid>
+</Window>
